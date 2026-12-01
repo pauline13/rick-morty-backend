@@ -14,13 +14,13 @@ import {
   parseListFilters
 } from './validate';
 
-export function throwCharacterNotFound(): never {
-  throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
+function characterNotFound() {
+  return new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
 }
 
 export function requireCharacter(character?: Character): Character {
   if (!character) {
-    throwCharacterNotFound();
+    throw characterNotFound();
   }
 
   return character;
@@ -28,7 +28,7 @@ export function requireCharacter(character?: Character): Character {
 
 export function requireCharacterIndex(index: number): number {
   if (index === -1) {
-    throwCharacterNotFound();
+    throw characterNotFound();
   }
 
   return index;
