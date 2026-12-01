@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
+
 import { HttpError } from '../lib/httpError';
 
 export function errorHandler(

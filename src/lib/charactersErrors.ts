@@ -1,24 +1,28 @@
 import { StatusCodes } from 'http-status-codes';
-import type { Character, CharacterInput, CharacterPatch } from '../data/characters';
+
+import type {
+  Character,
+  CharacterFilters,
+  CharacterInput,
+  CharacterPatch
+} from '../data/characters';
+
 import { HttpError } from './httpError';
-import { parseCharacterInput, parseCharacterPatch } from './validate';
+import {
+  parseCharacterInput,
+  parseCharacterPatch,
+  parseListFilters
+} from './validate';
 
 export function throwCharacterNotFound(): never {
   throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
 }
 
-export function throwInvalidStatusFilter(): never {
-  throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid status filter');
-}
-
-export function throwInvalidSpeciesFilter(): never {
-  throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid species filter');
-}
-
-export function requireCharacter(character: Character | undefined): Character {
+export function requireCharacter(character?: Character): Character {
   if (!character) {
     throwCharacterNotFound();
   }
+
   return character;
 }
 
@@ -26,6 +30,7 @@ export function requireCharacterIndex(index: number): number {
   if (index === -1) {
     throwCharacterNotFound();
   }
+
   return index;
 }
 
@@ -47,4 +52,19 @@ export function requireCharacterPatch(body: unknown): CharacterPatch {
   }
 
   return patch;
+}
+
+export function requireListFilters(
+  query: Record<string, unknown>
+): CharacterFilters {
+  const result = parseListFilters(query);
+
+  if ('invalidField' in result) {
+    throw new HttpError(
+      StatusCodes.BAD_REQUEST,
+      `Invalid ${result.invalidField} filter`
+    );
+  }
+
+  return result.filters;
 }

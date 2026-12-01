@@ -1,4 +1,5 @@
 import { Router } from 'express';
+
 import * as charactersController from '../controllers/charactersController';
 
 const router = Router();

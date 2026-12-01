@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
+
 import {
-  characters,
   type Character,
+  characters,
   type CharacterStatus
 } from '../data/characters';
 import {
@@ -9,41 +10,28 @@ import {
   requireCharacterIndex,
   requireCharacterInput,
   requireCharacterPatch,
-  throwInvalidSpeciesFilter,
-  throwInvalidStatusFilter
+  requireListFilters
 } from '../lib/charactersErrors';
-
-const VALID_STATUSES: CharacterStatus[] = ['alive', 'dead', 'unknown'];
 
 function findIndex(id: string): number {
   return characters.findIndex((character) => character.id === id);
 }
 
-export function list(filters?: {
-  status?: string;
-  species?: string;
-}): Character[] {
+export function list(query: Record<string, unknown>): Character[] {
+  const { status, species } = requireListFilters(query);
   let filteredCharacters = characters;
 
-  if (filters?.status !== undefined) {
-    if (!VALID_STATUSES.includes(filters.status as CharacterStatus)) {
-      throwInvalidStatusFilter();
-    }
-
+  if (status) {
     filteredCharacters = filteredCharacters.filter(
-      (character) => character.status === filters.status
+      (character) => character.status === status
     );
   }
 
-  if (filters?.species !== undefined) {
-    const species = filters.species.trim();
-
-    if (!species) {
-      throwInvalidSpeciesFilter();
-    }
-
+  if (species) {
+    const normalizedSpecies = species.toLowerCase();
+    
     filteredCharacters = filteredCharacters.filter(
-      (character) => character.species.toLowerCase() === species.toLowerCase()
+      (character) => character.species.toLowerCase() === normalizedSpecies
     );
   }
 
@@ -54,15 +42,13 @@ export function getStats(): {
   total: number;
   byStatus: Record<CharacterStatus, number>;
 } {
-  const byStatus: Record<CharacterStatus, number> = {
-    alive: 0,
-    dead: 0,
-    unknown: 0
-  };
-
-  for (const character of characters) {
-    byStatus[character.status] += 1;
-  }
+  const byStatus = characters.reduce<Record<CharacterStatus, number>>(
+    (acc, character) => {
+      acc[character.status] += 1;
+      return acc;
+    },
+    { alive: 0, dead: 0, unknown: 0 }
+  );
 
   return { total: characters.length, byStatus };
 }
